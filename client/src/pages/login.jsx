@@ -1,5 +1,8 @@
 import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
 import axios from "axios";
+import api, { setAuthToken } from "../api/axios.js";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -7,22 +10,23 @@ function Login() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  const navigate = useNavigate();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        "http://localhost:5000/api/users/login",
-        { email, password },
-        {
-          headers: { "Content-Type": "application/json" },
-          withCredentials: true, // send HttpOnly cookies
-        },
-      );
+      const response = await api.post("/api/users/login", {
+        email,
+        password,
+      });
 
-      console.log(response.data);
+      const { accessToken } = response.data;
+
+      setAuthToken(accessToken);
+      navigate("/profile");
     } catch (error) {
       console.log(error);
     }
@@ -64,6 +68,12 @@ function Login() {
             Login
           </button>
         </form>
+        <p className="text-md font-normal mt-5 text-center">
+          no account?{" "}
+          <span className="text-blue-500">
+            <a href="/signup">Signup</a>
+          </span>
+        </p>
       </div>
     </div>
   );

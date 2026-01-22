@@ -12,8 +12,21 @@ const getAllUsers = async (req, res) => {
 };
 
 const createUser = async (req, res) => {
-  const { name, email, password } = req.body;
   try {
+    // Validate that req.body exists
+    if (!req.body) {
+      return res.status(400).json({ error: "Request body is required" });
+    }
+
+    const { name, email, password } = req.body;
+
+    // Validate required fields
+    if (!name || !email || !password) {
+      return res
+        .status(400)
+        .json({ error: "Name, email, and password are required" });
+    }
+
     //check if user already exists
     const existingUser = await prisma.user.findUnique({
       where: { email },
@@ -30,13 +43,25 @@ const createUser = async (req, res) => {
     });
     res.status(201).json(newUser);
   } catch (error) {
+    console.error("Error creating user:", error);
     res.status(500).json({ error: "Failed to create user" });
   }
 };
 
 const loginUser = async (req, res) => {
-  const { email, password } = req.body;
   try {
+    // Validate that req.body exists
+    if (!req.body) {
+      return res.status(400).json({ error: "Request body is required" });
+    }
+
+    const { email, password } = req.body;
+
+    // Validate required fields
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password are required" });
+    }
+
     const user = await prisma.user.findUnique({
       where: { email },
     });
@@ -65,11 +90,13 @@ const loginUser = async (req, res) => {
     // return res.redirect("/api/users/profile");
     res.json({ accessToken });
   } catch (error) {
-    res.status(500).json({ message: error });
+    // console.error("Error logging in user:", error);
+    res.status(500).json({ message: error.message });
   }
 };
 
 const profileUser = async (req, res) => {
+  console.log("id of user:", req.user.userId);
   try {
     const currentUser = await prisma.user.findUnique({
       where: { id: req.user.userId },

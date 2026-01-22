@@ -1,14 +1,18 @@
 import React from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./pages/login.jsx";
+import Signup from "./pages/signup.jsx";
+import Profile from "./pages/Profile.jsx";
 
 function App() {
   return (
-    <div>
-      <div className="text-3xl font-bold flex items-center justify-center">
-        Welcome to the Task Manager App
-      </div>
-      <Login />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/profile" element={<Profile />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
