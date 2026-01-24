@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import { prisma } from "../lib/prisma.ts";
-import { generateToken } from "../services/token.js";
+import { generateToken, signRefreshToken } from "../services/token.js";
 
 const getAllUsers = async (req, res) => {
   try {
@@ -77,10 +77,11 @@ const loginUser = async (req, res) => {
     const payload = { userId: user.id, email: user.email };
 
     const accessToken = generateToken(payload);
+    const refreshToken = signRefreshToken(payload);
 
     // Optionally set token in HttpOnly cookie
 
-    res.cookie("accessToken", accessToken, {
+    res.cookie("refreshToken", refreshToken, {
       maxage: 3600000, // 1 hour,
       expires: new Date(Date.now() + 3600000),
       httpOnly: true,
