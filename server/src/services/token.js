@@ -7,7 +7,7 @@ const generateToken = (payload) => {
 
 const signRefreshToken = (payload) =>
   jwt.sign(payload, process.env.JWT_REFRESH_SECRET, {
-    expiresIn: process.env.JWT_REFRESH_EXPIRES,
+    expiresIn: "48h",
   });
 
 const verifyToken = (token) => {
